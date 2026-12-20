@@ -117,7 +117,7 @@ export function TerminalApp() {
       onClick={() => inputRef.current?.focus()}
       className="flex h-full cursor-text flex-col p-3 font-mono text-xs leading-relaxed select-text sm:p-3.5"
     >
-      <div className="min-h-0 flex-1 space-y-1 overflow-x-auto overflow-y-auto whitespace-pre-wrap break-words">
+      <div className="min-h-0 flex-1 space-y-1 overflow-x-auto overflow-y-auto whitespace-pre-wrap wrap-break-word">
         {lines.map((line) => (
           <div
             key={line.id}

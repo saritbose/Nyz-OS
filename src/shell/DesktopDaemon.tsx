@@ -10,6 +10,7 @@ import { soundEngine } from "../kernel/audio";
 
 const POKE_QUIPS = [
   "Do not poke the kernel daemon.",
+  "Rimjhim rimjhim rimjhim :)",
   "I have root access. Keep clicking and see what happens.",
   'Is this what you call "shipping production code"?',
   "Zero bugs detected. Except the one holding the mouse.",
