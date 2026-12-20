@@ -115,9 +115,9 @@ export function TerminalApp() {
   return (
     <div
       onClick={() => inputRef.current?.focus()}
-      className="flex h-full cursor-text flex-col p-3.5 font-mono text-xs leading-relaxed select-text"
+      className="flex h-full cursor-text flex-col p-3 font-mono text-xs leading-relaxed select-text sm:p-3.5"
     >
-      <div className="flex-1 space-y-1 overflow-y-auto whitespace-pre-wrap">
+      <div className="min-h-0 flex-1 space-y-1 overflow-x-auto overflow-y-auto whitespace-pre-wrap break-words">
         {lines.map((line) => (
           <div
             key={line.id}
@@ -143,7 +143,8 @@ export function TerminalApp() {
           className="shrink-0 font-bold"
           style={{ color: "var(--nyz-accent)" }}
         >
-          sarit@nyz:{cwd}$
+          <span className="sm:hidden">~$</span>
+          <span className="hidden sm:inline">sarit@nyz:{cwd}$</span>
         </span>
         <input
           ref={inputRef}
@@ -155,7 +156,7 @@ export function TerminalApp() {
           autoFocus
           spellCheck={false}
           autoComplete="off"
-          className="w-full bg-transparent outline-none"
+          className="min-w-0 flex-1 bg-transparent text-base outline-none sm:text-xs"
         />
       </form>
     </div>

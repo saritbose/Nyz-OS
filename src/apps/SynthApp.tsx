@@ -100,9 +100,9 @@ export function SynthApp() {
   const secs = String(secondsLeft % 60).padStart(2, "0");
 
   return (
-    <div className="flex h-full flex-col gap-3.5 p-4 text-xs">
+    <div className="flex h-full flex-col gap-3.5 p-3 text-xs sm:p-4">
       {/* Live Oscilloscope */}
-      <div className="relative overflow-hidden border border-current/20 bg-black/85 p-1">
+      <div className="relative shrink-0 overflow-hidden border border-current/20 bg-black/85 p-1">
         <canvas
           ref={canvasRef}
           width={420}
@@ -115,9 +115,14 @@ export function SynthApp() {
       </div>
 
       {/* Sound Generators */}
-      <div className="space-y-2.5">
-        <label className="flex items-center justify-between gap-3">
-          <span className="w-28 font-semibold">BROWN NOISE</span>
+      <div className="space-y-3 sm:space-y-2.5">
+        <label className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+          <div className="flex items-center justify-between sm:w-28 sm:shrink-0">
+            <span className="font-semibold">BROWN NOISE</span>
+            <span className="tabular-nums opacity-75 sm:hidden">
+              {Math.round(params.brownVolume * 100)}%
+            </span>
+          </div>
           <input
             type="range"
             min={0}
@@ -125,15 +130,20 @@ export function SynthApp() {
             step={0.02}
             value={params.brownVolume}
             onChange={(e) => update({ brownVolume: Number(e.target.value) })}
-            className="nyz-slider flex-1"
+            className="nyz-slider w-full sm:flex-1"
           />
-          <span className="w-9 text-right tabular-nums opacity-75">
+          <span className="hidden w-9 text-right tabular-nums opacity-75 sm:inline">
             {Math.round(params.brownVolume * 100)}%
           </span>
         </label>
 
-        <label className="flex items-center justify-between gap-3">
-          <span className="w-28 font-semibold">RAIN TEXTURE</span>
+        <label className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+          <div className="flex items-center justify-between sm:w-28 sm:shrink-0">
+            <span className="font-semibold">RAIN TEXTURE</span>
+            <span className="tabular-nums opacity-75 sm:hidden">
+              {Math.round(params.rainVolume * 100)}%
+            </span>
+          </div>
           <input
             type="range"
             min={0}
@@ -141,15 +151,20 @@ export function SynthApp() {
             step={0.02}
             value={params.rainVolume}
             onChange={(e) => update({ rainVolume: Number(e.target.value) })}
-            className="nyz-slider flex-1"
+            className="nyz-slider w-full sm:flex-1"
           />
-          <span className="w-9 text-right tabular-nums opacity-75">
+          <span className="hidden w-9 text-right tabular-nums opacity-75 sm:inline">
             {Math.round(params.rainVolume * 100)}%
           </span>
         </label>
 
-        <label className="flex items-center justify-between gap-3">
-          <span className="w-28 font-semibold">AMBIENT DRONE</span>
+        <label className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+          <div className="flex items-center justify-between sm:w-28 sm:shrink-0">
+            <span className="font-semibold">AMBIENT DRONE</span>
+            <span className="tabular-nums opacity-75 sm:hidden">
+              {Math.round(params.droneVolume * 100)}%
+            </span>
+          </div>
           <input
             type="range"
             min={0}
@@ -157,15 +172,20 @@ export function SynthApp() {
             step={0.02}
             value={params.droneVolume}
             onChange={(e) => update({ droneVolume: Number(e.target.value) })}
-            className="nyz-slider flex-1"
+            className="nyz-slider w-full sm:flex-1"
           />
-          <span className="w-9 text-right tabular-nums opacity-75">
+          <span className="hidden w-9 text-right tabular-nums opacity-75 sm:inline">
             {Math.round(params.droneVolume * 100)}%
           </span>
         </label>
 
-        <label className="flex items-center justify-between gap-3">
-          <span className="w-28 opacity-75">FILTER CUTOFF</span>
+        <label className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+          <div className="flex items-center justify-between sm:w-28 sm:shrink-0">
+            <span className="opacity-75">FILTER CUTOFF</span>
+            <span className="tabular-nums opacity-75 sm:hidden">
+              {params.droneCutoff}Hz
+            </span>
+          </div>
           <input
             type="range"
             min={120}
@@ -173,17 +193,17 @@ export function SynthApp() {
             step={20}
             value={params.droneCutoff}
             onChange={(e) => update({ droneCutoff: Number(e.target.value) })}
-            className="nyz-slider flex-1"
+            className="nyz-slider w-full sm:flex-1"
           />
-          <span className="w-12 text-right tabular-nums opacity-75">
+          <span className="hidden w-12 text-right tabular-nums opacity-75 sm:inline">
             {params.droneCutoff}Hz
           </span>
         </label>
       </div>
 
       {/* Root Note Selector + Kill Switch */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {DRONE_NOTES.map((note) => {
             const active = Math.abs(params.droneFreq - note.freq) < 0.5;
             return (
@@ -194,7 +214,7 @@ export function SynthApp() {
                   soundEngine.playClick();
                   update({ droneFreq: note.freq });
                 }}
-                className="nyz-btn cursor-pointer px-2 py-1 text-[11px] font-bold"
+                className="nyz-btn cursor-pointer px-2.5 py-1.5 text-[11px] font-bold sm:px-2 sm:py-1"
                 style={
                   active
                     ? { background: "var(--nyz-accent)", color: "#ffffff" }
@@ -213,7 +233,7 @@ export function SynthApp() {
             soundEngine.playClick();
             setParams(soundEngine.stopAllSynth());
           }}
-          className="nyz-btn flex cursor-pointer items-center gap-1 px-2.5 py-1 text-[11px] font-semibold"
+          className="nyz-btn flex cursor-pointer items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold sm:py-1"
         >
           <VolumeX size={12} />
           KILL ALL
@@ -221,7 +241,7 @@ export function SynthApp() {
       </div>
 
       {/* Pomodoro Strip */}
-      <div className="mt-auto flex items-center justify-between border-t border-current/15 pt-3">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-current/15 pt-3">
         <div>
           <div className="text-[10px] tracking-wider uppercase opacity-65">
             {pomoMode === "focus" ? "DEEP FOCUS" : "RECHARGE BREAK"}
@@ -250,7 +270,7 @@ export function SynthApp() {
               setRunning(false);
               setSecondsLeft(pomoMode === "focus" ? 25 * 60 : 5 * 60);
             }}
-            className="nyz-btn cursor-pointer p-1.5"
+            className="nyz-btn cursor-pointer p-2 sm:p-1.5"
             aria-label="Reset timer"
           >
             <RotateCcw size={13} />

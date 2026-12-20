@@ -27,7 +27,7 @@ export function KernelPanic({ reason, command }: KernelPanicProps) {
         x: [0, -10, 10, -6, 6, 0],
       }}
       transition={{ duration: 0.35 }}
-      className="fixed inset-0 z-50 flex flex-col justify-between bg-[#0b1b6b] p-8 font-mono text-white select-none"
+      className="fixed inset-0 z-50 flex flex-col justify-between gap-6 overflow-y-auto bg-[#0b1b6b] p-4 font-mono text-white select-none sm:p-8"
     >
       <div className="max-w-2xl space-y-5">
         <div className="inline-block bg-white px-3 py-1 text-sm font-bold tracking-widest text-[#0b1b6b]">
@@ -39,7 +39,7 @@ export function KernelPanic({ reason, command }: KernelPanicProps) {
           and has been halted to prevent further damage to your ego.
         </p>
 
-        <div className="space-y-1 border border-blue-300/30 bg-black/30 p-4 text-xs">
+        <div className="space-y-1 border border-blue-300/30 bg-black/30 p-3 text-xs wrap-break-word sm:p-4">
           <div className="text-amber-300">TRIGGER: {command}</div>
           <div className="text-red-300">REASON: {reason}</div>
           <div className="mt-3 space-y-0.5 text-blue-200/80">

@@ -79,13 +79,13 @@ export function StudioApp() {
   };
 
   return (
-    <div className="space-y-4 p-4 text-xs">
+    <div className="space-y-4 p-3 text-xs sm:p-4">
       {/* Base OS Architecture */}
       <section className="space-y-1.5">
         <div className="text-[10px] font-bold tracking-widest uppercase opacity-65">
           OS Shell Architecture
         </div>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
           {THEME_CARDS.map((card) => {
             const active = theme === card.id;
             return (
@@ -109,7 +109,9 @@ export function StudioApp() {
                 <div className="nyz-display text-[11px] font-bold">
                   {card.name}
                 </div>
-                <div className="mt-0.5 text-[10px] opacity-70">{card.vibe}</div>
+                <div className="mt-0.5 hidden text-[10px] opacity-70 sm:block">
+                  {card.vibe}
+                </div>{" "}
               </button>
             );
           })}
@@ -163,7 +165,7 @@ export function StudioApp() {
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span>Accent Hex</span>
           <div className="flex items-center gap-1.5">
             {ACCENT_SWATCHES.map((hex) => (
@@ -296,24 +298,23 @@ export function StudioApp() {
           </div>
         </div>
 
-        <div className="flex gap-1.5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:gap-1.5">
           <input
             type="text"
             value={jsonInput}
             onChange={(e) => setJsonInput(e.target.value)}
             placeholder="Paste preset JSON here to load..."
-            className="flex-1 border border-current/25 bg-black/15 px-2 py-1 text-[11px] outline-none select-text"
+            className="min-w-0 flex-1 border border-current/25 bg-black/15 px-2 py-1.5 text-base outline-none select-text sm:py-1 sm:text-[11px]"
           />
           <button
             type="button"
             onClick={handleImport}
             disabled={!jsonInput.trim()}
-            className="nyz-btn flex cursor-pointer items-center gap-1 px-2.5 py-1 text-[10px] font-bold disabled:opacity-40"
+            className="nyz-btn flex cursor-pointer items-center justify-center gap-1 px-2.5 py-1.5 text-[10px] font-bold disabled:opacity-40 sm:py-1"
           >
             <Upload size={11} /> Apply
           </button>
         </div>
-
         {status && (
           <div
             className="text-[11px] font-semibold"

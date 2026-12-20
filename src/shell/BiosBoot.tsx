@@ -41,7 +41,10 @@ export function BiosBoot({ onComplete }: BiosBootProps) {
   }, [onComplete]);
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-between bg-[#050608] p-8 font-mono text-xs text-emerald-400">
+    <div
+      onClick={onComplete}
+      className="fixed inset-0 z-50 flex cursor-pointer flex-col justify-between overflow-y-auto bg-[#050608] p-4 font-mono text-xs text-emerald-400 sm:p-8"
+    >
       <div className="space-y-1.5">
         <div className="mb-4 text-sm font-bold tracking-widest text-amber-400">
           █▄░█ █▄█ ▀█ // SYSTEM POST
@@ -52,7 +55,7 @@ export function BiosBoot({ onComplete }: BiosBootProps) {
         <span className="inline-block h-3.5 w-2 animate-pulse bg-emerald-400" />
       </div>
       <div className="text-[11px] text-zinc-500">
-        PRESS [SPACE] TO SKIP POST SEQUENCE
+        PRESS [SPACE] OR TAP ANYWHERE TO SKIP POST SEQUENCE
       </div>
     </div>
   );

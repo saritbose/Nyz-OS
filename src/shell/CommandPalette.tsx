@@ -181,7 +181,7 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 pt-24 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-3 pt-14 backdrop-blur-xs sm:pt-24"
     >
       <motion.div
         initial={{ opacity: 0, y: -12, scale: 0.97 }}
@@ -203,14 +203,14 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
             }}
             onKeyDown={handleKeyDown}
             placeholder="Type a command, app, or theme..."
-            className="w-full bg-transparent text-xs outline-none"
+            className="w-full bg-transparent text-base outline-none sm:text-xs"
           />
           <kbd className="border border-current/20 px-1.5 py-0.5 text-[10px] opacity-65">
             ESC
           </kbd>
         </div>
 
-        <ul className="max-h-72 overflow-y-auto p-1.5">
+        <ul className="max-h-[60dvh] overflow-y-auto p-1.5 sm:max-h-72">
           {filtered.length === 0 ? (
             <li className="px-3 py-6 text-center text-xs opacity-60">
               No matching commands.
@@ -224,7 +224,7 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
                     type="button"
                     onMouseEnter={() => setSelectedIdx(idx)}
                     onClick={() => execute(action)}
-                    className="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-left text-xs"
+                    className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-left text-xs sm:py-2"
                     style={{
                       background: active ? "var(--nyz-accent)" : "transparent",
                       color: active ? "#ffffff" : "var(--nyz-text)",

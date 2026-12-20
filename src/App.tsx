@@ -10,6 +10,7 @@ import { DesktopDaemon } from "./shell/DesktopDaemon";
 import { useWindowStore } from "./store/useWindowStore";
 import { useThemeStore } from "./store/useThemeStore";
 import { useChaosStore } from "./store/useChaosStore";
+import { useViewport } from "./hooks/useViewport";
 import { kernelBus } from "./kernel/eventBus";
 import { soundEngine } from "./kernel/audio";
 import { chaosPhysics } from "./kernel/physics";
@@ -22,9 +23,11 @@ export default function App() {
     command: string;
   } | null>(null);
 
+  const viewport = useViewport();
   const windows = useWindowStore((s) => s.windows);
   const openApp = useWindowStore((s) => s.openApp);
   const unmaximizeAll = useWindowStore((s) => s.unmaximizeAll);
+  const clampAllToViewport = useWindowStore((s) => s.clampAllToViewport);
   const setTheme = useThemeStore((s) => s.setTheme);
 
   const chaosEnabled = useChaosStore((s) => s.chaosEnabled);
@@ -41,6 +44,11 @@ export default function App() {
       openApp("terminal");
     }
   }, [booted, windows.length, openApp]);
+
+  // Keep windows safely inside the viewport when resizing or rotating devices
+  useEffect(() => {
+    clampAllToViewport(viewport.width, viewport.height);
+  }, [viewport.width, viewport.height, clampAllToViewport]);
 
   // Drive the 60fps 2D physics loop when Chaos Switch is ON
   useEffect(() => {
@@ -102,7 +110,7 @@ export default function App() {
   }, [setTheme, openApp, setChaos, setDaemonVisible]);
 
   return (
-    <main className="nyz-wallpaper relative h-screen w-screen overflow-hidden">
+    <main className="nyz-wallpaper relative h-dvh w-dvw overflow-hidden">
       {!booted && <BiosBoot onComplete={handleBootComplete} />}
       {panic && <KernelPanic reason={panic.reason} command={panic.command} />}
 

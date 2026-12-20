@@ -18,8 +18,16 @@ interface PhysicsBody extends PhysicsBodyConfig {
   dragging: boolean;
 }
 
-const TOP_BOUND = 38;
-const DOCK_RESERVE = 78;
+function getBounds() {
+  const isMobile = window.innerWidth < 768;
+  const topBound = isMobile ? 46 : 38;
+  const dockReserve = isMobile ? 86 : 78;
+  return {
+    maxWidth: window.innerWidth,
+    topBound,
+    floorY: Math.max(topBound + 180, window.innerHeight - dockReserve),
+  };
+}
 
 class ChaosPhysicsEngine {
   private bodies = new Map<string, PhysicsBody>();
@@ -37,16 +45,36 @@ class ChaosPhysicsEngine {
   }
 
   register(config: PhysicsBodyConfig): void {
+    const { maxWidth, topBound, floorY } = getBounds();
+    const safeX = Math.max(
+      0,
+      Math.min(Math.max(0, maxWidth - config.width), config.x),
+    );
+    const safeY = Math.max(
+      topBound,
+      Math.min(Math.max(topBound, floorY - config.height), config.y),
+    );
+
     const existing = this.bodies.get(config.id);
     if (existing) {
       existing.width = config.width;
       existing.height = config.height;
+      existing.x = Math.max(
+        0,
+        Math.min(Math.max(0, maxWidth - config.width), existing.x),
+      );
+      existing.y = Math.max(
+        topBound,
+        Math.min(Math.max(topBound, floorY - config.height), existing.y),
+      );
       existing.onFrame = config.onFrame;
       return;
     }
 
     this.bodies.set(config.id, {
       ...config,
+      x: safeX,
+      y: safeY,
       vx: (Math.random() - 0.5) * 9,
       vy:
         this.mode === "zero-g"
@@ -85,7 +113,6 @@ class ChaosPhysicsEngine {
     body.dragging = false;
     body.x = x;
     body.y = y;
-    // Motion reports px/sec; convert to px/frame and clamp so windows stay on-screen
     body.vx = Math.max(-28, Math.min(28, velX / 60));
     body.vy = Math.max(-28, Math.min(28, velY / 60));
     body.vr = Math.max(-4, Math.min(4, body.vx * 0.14));
@@ -127,15 +154,13 @@ class ChaosPhysicsEngine {
     const dt = Math.min((now - this.lastTime) / 16.667, 2);
     this.lastTime = now;
 
-    const maxWidth = window.innerWidth;
-    const floorY = window.innerHeight - DOCK_RESERVE;
+    const { maxWidth, topBound, floorY } = getBounds();
     const gravity = this.mode === "earth" ? 0.58 : 0;
     const restitution = this.mode === "earth" ? 0.56 : 0.94;
     const airDrag = this.mode === "earth" ? 0.996 : 0.999;
 
     const list = Array.from(this.bodies.values());
 
-    // 1. Integrate motion + viewport wall/floor collisions
     for (const b of list) {
       if (b.dragging) continue;
 
@@ -147,7 +172,6 @@ class ChaosPhysicsEngine {
       b.y += b.vy * dt;
       b.rotation += b.vr * dt;
 
-      // Clamp tilt so apps stay genuinely readable and usable
       if (b.rotation > 16) {
         b.rotation = 16;
         b.vr *= -0.5;
@@ -156,7 +180,6 @@ class ChaosPhysicsEngine {
         b.vr *= -0.5;
       }
 
-      // Left / Right walls
       if (b.x < 0) {
         b.x = 0;
         soundEngine.playBounce(Math.abs(b.vx));
@@ -169,16 +192,14 @@ class ChaosPhysicsEngine {
         b.vr -= b.vy * 0.04;
       }
 
-      // TopBar ceiling
-      if (b.y < TOP_BOUND) {
-        b.y = TOP_BOUND;
+      if (b.y < topBound) {
+        b.y = topBound;
         soundEngine.playBounce(Math.abs(b.vy));
         b.vy = Math.abs(b.vy) * restitution;
       }
 
-      // Dock floor
       if (b.y + b.height > floorY) {
-        b.y = Math.max(TOP_BOUND, floorY - b.height);
+        b.y = Math.max(topBound, floorY - b.height);
         const impact = Math.abs(b.vy);
         soundEngine.playBounce(impact);
         b.vy = -impact * restitution;
@@ -192,7 +213,6 @@ class ChaosPhysicsEngine {
       b.vr *= this.mode === "earth" ? 0.96 : 0.992;
     }
 
-    // 2. Window-to-window AABB collision bounces
     for (let i = 0; i < list.length; i++) {
       for (let j = i + 1; j < list.length; j++) {
         const a = list[i];
@@ -208,8 +228,7 @@ class ChaosPhysicsEngine {
           const dir = a.x < b.x ? -1 : 1;
           if (!a.dragging) a.x += dir * ox * 0.5;
           if (!b.dragging) b.x -= dir * ox * 0.5;
-          const relVx = a.vx - b.vx;
-          soundEngine.playBounce(Math.abs(relVx));
+          soundEngine.playBounce(Math.abs(a.vx - b.vx));
           const temp = a.vx;
           if (!a.dragging) a.vx = b.vx * restitution + dir * 0.6;
           if (!b.dragging) b.vx = temp * restitution - dir * 0.6;
@@ -219,8 +238,7 @@ class ChaosPhysicsEngine {
           const dir = a.y < b.y ? -1 : 1;
           if (!a.dragging) a.y += dir * oy * 0.5;
           if (!b.dragging) b.y -= dir * oy * 0.5;
-          const relVy = a.vy - b.vy;
-          soundEngine.playBounce(Math.abs(relVy));
+          soundEngine.playBounce(Math.abs(a.vy - b.vy));
           const temp = a.vy;
           if (!a.dragging) a.vy = b.vy * restitution;
           if (!b.dragging) b.vy = temp * restitution;
@@ -228,7 +246,6 @@ class ChaosPhysicsEngine {
       }
     }
 
-    // 3. Push coordinates directly into MotionValues (0 React re-renders)
     for (const b of list) {
       if (!b.dragging) {
         b.onFrame(b.x, b.y, b.rotation);

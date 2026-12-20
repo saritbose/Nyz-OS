@@ -4,6 +4,7 @@ import type { DaemonMood, ThemeId } from "../kernel/types";
 import { useChaosStore } from "../store/useChaosStore";
 import { useThemeStore } from "../store/useThemeStore";
 import { useWindowStore } from "../store/useWindowStore";
+import { useViewport } from "../hooks/useViewport";
 import { kernelBus } from "../kernel/eventBus";
 import { soundEngine } from "../kernel/audio";
 
@@ -32,20 +33,15 @@ function DaemonSprite({ mood, facing }: { mood: DaemonMood; facing: 1 | -1 }) {
       viewBox="0 0 11 9"
       shapeRendering="crispEdges"
       style={{ transform: `scaleX(${facing})` }}
-      className="drop-shadow-md"
+      className="scale-90 drop-shadow-md sm:scale-100"
     >
-      {/* Antenna */}
       <rect x="5" y="0" width="1" height="1" fill="var(--nyz-accent)" />
-      {/* Body silhouette */}
       <rect x="2" y="1" width="7" height="1" fill="var(--nyz-text)" />
       <rect x="1" y="2" width="9" height="5" fill="var(--nyz-text)" />
       <rect x="2" y="7" width="2" height="2" fill="var(--nyz-text)" />
       <rect x="7" y="7" width="2" height="2" fill="var(--nyz-text)" />
-
-      {/* Face screen cutout */}
       <rect x="2" y="3" width="7" height="3" fill="#0b0d12" />
 
-      {/* Eyes by mood */}
       {mood === "sleeping" && (
         <>
           <rect x="3" y="4" width="2" height="1" fill="#64748b" />
@@ -81,8 +77,9 @@ function DaemonSprite({ mood, facing }: { mood: DaemonMood; facing: 1 | -1 }) {
 export function DesktopDaemon() {
   const visible = useChaosStore((s) => s.daemonVisible);
   const chaosEnabled = useChaosStore((s) => s.chaosEnabled);
+  const viewport = useViewport();
 
-  const [x, setX] = useState(110);
+  const [x, setX] = useState(48);
   const [facing, setFacing] = useState<1 | -1>(1);
   const [mood, setMood] = useState<DaemonMood>("idle");
   const [speech, setSpeech] = useState<string | null>(
@@ -109,7 +106,6 @@ export function DesktopDaemon() {
     [],
   );
 
-  // Autonomous roaming loop along the bottom edge
   useEffect(() => {
     if (!visible) return;
     const stepMs = chaosEnabled ? 650 : 2800;
@@ -117,10 +113,11 @@ export function DesktopDaemon() {
     const timer = window.setInterval(() => {
       if (sleepingRef.current && !chaosEnabled) return;
 
-      const maxX = Math.max(120, window.innerWidth - 110);
+      const maxX = Math.max(24, window.innerWidth - 76);
       setX((prev) => {
-        const delta = (Math.random() - 0.5) * (chaosEnabled ? 340 : 210);
-        const next = Math.max(36, Math.min(maxX, prev + delta));
+        const spread = window.innerWidth < 768 ? 140 : chaosEnabled ? 340 : 210;
+        const delta = (Math.random() - 0.5) * spread;
+        const next = Math.max(16, Math.min(maxX, prev + delta));
         setFacing(next >= prev ? 1 : -1);
         return next;
       });
@@ -129,7 +126,6 @@ export function DesktopDaemon() {
     return () => window.clearInterval(timer);
   }, [visible, chaosEnabled]);
 
-  // Idle sleep detector (falls asleep after 25s of inactivity)
   useEffect(() => {
     if (!visible) return;
 
@@ -160,7 +156,6 @@ export function DesktopDaemon() {
     };
   }, [visible, say]);
 
-  // Live OS event subscriptions (themes, chaos mode, window spam, terminal roasts)
   useEffect(() => {
     const offTheme = useThemeStore.subscribe((state, prev) => {
       if (state.theme !== prev.theme) {
@@ -218,6 +213,17 @@ export function DesktopDaemon() {
 
   if (!visible) return null;
 
+  // Derived safe coordinate so resizing/rotating never hides the daemon
+  const safeX = Math.max(16, Math.min(Math.max(16, viewport.width - 72), x));
+
+  // Keep speech bubble inside viewport near left & right phone edges
+  const bubblePosClass =
+    safeX < 105
+      ? "left-0"
+      : safeX > viewport.width - 165
+        ? "right-0"
+        : "left-1/2 -translate-x-1/2";
+
   const handlePoke = () => {
     soundEngine.playDaemonChirp();
     const line = POKE_QUIPS[quipIdxRef.current % POKE_QUIPS.length];
@@ -226,9 +232,9 @@ export function DesktopDaemon() {
   };
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-3 z-30">
+    <div className="pointer-events-none fixed inset-x-0 bottom-18 z-30 sm:bottom-3">
       <motion.div
-        animate={{ x, y: chaosEnabled ? [0, -10, 0] : [0, -3, 0] }}
+        animate={{ x: safeX, y: chaosEnabled ? [0, -10, 0] : [0, -3, 0] }}
         transition={{
           x: {
             type: "spring",
@@ -241,7 +247,7 @@ export function DesktopDaemon() {
             ease: "easeInOut",
           },
         }}
-        className="relative inline-flex flex-col items-center"
+        className="relative inline-flex"
       >
         <AnimatePresence>
           {speech && (
@@ -249,7 +255,7 @@ export function DesktopDaemon() {
               initial={{ opacity: 0, y: 6, scale: 0.92 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 4, scale: 0.95 }}
-              className="nyz-panel mb-2 max-w-56 px-2.5 py-1.5 text-center text-[11px] leading-snug font-medium"
+              className={`nyz-panel absolute bottom-full mb-2 w-max max-w-[min(14rem,calc(100vw-32px))] px-2.5 py-1.5 text-center text-[11px] leading-snug font-medium ${bubblePosClass}`}
             >
               {speech}
             </motion.div>

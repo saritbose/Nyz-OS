@@ -4,6 +4,7 @@ import { Minus, Square, X } from "lucide-react";
 import type { WindowInstance } from "../kernel/types";
 import { useWindowStore } from "../store/useWindowStore";
 import { useChaosStore } from "../store/useChaosStore";
+import { useViewport } from "../hooks/useViewport";
 import { chaosPhysics } from "../kernel/physics";
 import { renderAppBody } from "../apps/registry";
 
@@ -15,6 +16,7 @@ const SPRING = { type: "spring" as const, stiffness: 420, damping: 34 };
 
 export function WindowFrame({ win }: WindowFrameProps) {
   const dragControls = useDragControls();
+  const viewport = useViewport();
   const {
     activeId,
     focusWindow,
@@ -25,16 +27,65 @@ export function WindowFrame({ win }: WindowFrameProps) {
   } = useWindowStore();
   const chaosEnabled = useChaosStore((s) => s.chaosEnabled);
 
-  const mvX = useMotionValue(win.x);
-  const mvY = useMotionValue(win.y);
+  const {
+    width: vw,
+    height: vh,
+    isMobile,
+    topBarHeight,
+    dockReserve,
+  } = viewport;
+
+  // Compute responsive dimensions for every device & mode
+  const effectiveWidth = chaosEnabled
+    ? isMobile
+      ? Math.min(win.width, Math.max(250, Math.round(vw * 0.84)))
+      : Math.min(win.width, vw - 24)
+    : isMobile
+      ? Math.max(260, vw - 16)
+      : win.isMaximized
+        ? vw
+        : Math.min(win.width, vw - 24);
+
+  const effectiveHeight = chaosEnabled
+    ? isMobile
+      ? Math.min(win.height, Math.max(240, Math.round(vh * 0.48)))
+      : Math.min(
+          win.height,
+          Math.max(260, vh - topBarHeight - dockReserve - 20),
+        )
+    : isMobile
+      ? Math.max(240, vh - topBarHeight - dockReserve - 12)
+      : win.isMaximized
+        ? vh - topBarHeight
+        : Math.min(
+            win.height,
+            Math.max(260, vh - topBarHeight - dockReserve - 16),
+          );
+
+  const targetX = isMobile
+    ? 8
+    : win.isMaximized
+      ? 0
+      : Math.max(8, Math.min(Math.max(8, vw - effectiveWidth - 8), win.x));
+
+  const targetY = isMobile
+    ? topBarHeight + 6
+    : win.isMaximized
+      ? topBarHeight
+      : Math.max(
+          topBarHeight + 4,
+          Math.min(Math.max(topBarHeight + 4, vh - dockReserve - 80), win.y),
+        );
+
+  const canDrag = chaosEnabled || (!isMobile && !win.isMaximized);
+
+  const mvX = useMotionValue(targetX);
+  const mvY = useMotionValue(targetY);
   const mvRotate = useMotionValue(0);
 
-  // Sync normal layout OR smoothly fly back upright when Chaos turns OFF
+  // Sync normal layout OR smoothly fly upright when Chaos turns OFF
   useEffect(() => {
     if (chaosEnabled || win.isMinimized) return;
-
-    const targetX = win.isMaximized ? 0 : win.x;
-    const targetY = win.isMaximized ? 36 : win.y;
 
     const ax = animate(mvX, targetX, SPRING);
     const ay = animate(mvY, targetY, SPRING);
@@ -45,16 +96,7 @@ export function WindowFrame({ win }: WindowFrameProps) {
       ay.stop();
       ar.stop();
     };
-  }, [
-    win.x,
-    win.y,
-    win.isMaximized,
-    win.isMinimized,
-    chaosEnabled,
-    mvX,
-    mvY,
-    mvRotate,
-  ]);
+  }, [targetX, targetY, win.isMinimized, chaosEnabled, mvX, mvY, mvRotate]);
 
   // Register this window as a 2D rigid body while Chaos Mode is ON
   useEffect(() => {
@@ -68,8 +110,8 @@ export function WindowFrame({ win }: WindowFrameProps) {
       id: win.id,
       x: mvX.get(),
       y: mvY.get(),
-      width: win.width,
-      height: win.height,
+      width: effectiveWidth,
+      height: effectiveHeight,
       onFrame: (x, y, rotation) => {
         mvX.set(x);
         mvY.set(y);
@@ -83,8 +125,8 @@ export function WindowFrame({ win }: WindowFrameProps) {
   }, [
     chaosEnabled,
     win.id,
-    win.width,
-    win.height,
+    effectiveWidth,
+    effectiveHeight,
     win.isMinimized,
     mvX,
     mvY,
@@ -97,17 +139,17 @@ export function WindowFrame({ win }: WindowFrameProps) {
 
   return (
     <motion.section
-      drag={!win.isMaximized}
+      drag={canDrag}
       dragControls={dragControls}
       dragListener={false}
       dragMomentum={false}
       dragElastic={0}
-      initial={{ opacity: 0, scale: 0.95 }}
+      initial={{ opacity: 0, scale: 0.96 }}
       animate={{
         opacity: 1,
         scale: 1,
-        width: win.isMaximized ? "100vw" : win.width,
-        height: win.isMaximized ? "calc(100vh - 36px)" : win.height,
+        width: effectiveWidth,
+        height: effectiveHeight,
       }}
       exit={{ opacity: 0, scale: 0.94 }}
       transition={SPRING}
@@ -130,12 +172,15 @@ export function WindowFrame({ win }: WindowFrameProps) {
         }
 
         const clampedX = Math.max(
-          0,
-          Math.min(window.innerWidth - 160, mvX.get()),
+          8,
+          Math.min(Math.max(8, vw - effectiveWidth - 8), mvX.get()),
         );
         const clampedY = Math.max(
-          36,
-          Math.min(window.innerHeight - 100, mvY.get()),
+          topBarHeight + 4,
+          Math.min(
+            Math.max(topBarHeight + 4, vh - dockReserve - 80),
+            mvY.get(),
+          ),
         );
         updatePosition(win.id, clampedX, clampedY);
       }}
@@ -152,18 +197,20 @@ export function WindowFrame({ win }: WindowFrameProps) {
       <header
         onPointerDown={(e) => {
           focusWindow(win.id);
-          if (!win.isMaximized) dragControls.start(e);
+          if (canDrag) dragControls.start(e);
         }}
         onDoubleClick={() => {
-          if (!chaosEnabled) toggleMaximize(win.id);
+          if (!chaosEnabled && !isMobile) toggleMaximize(win.id);
         }}
-        className="nyz-titlebar flex h-9 shrink-0 cursor-grab items-center justify-between px-3 active:cursor-grabbing"
+        className={`nyz-titlebar flex h-10 shrink-0 touch-none items-center justify-between px-3 sm:h-9 ${
+          canDrag ? "cursor-grab active:cursor-grabbing" : "cursor-default"
+        }`}
       >
-        <span className="nyz-display truncate text-xs font-semibold tracking-wide">
+        <span className="nyz-display truncate pr-2 text-xs font-semibold tracking-wide">
           {win.title}
         </span>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           <button
             type="button"
             aria-label="Minimize"
@@ -171,22 +218,24 @@ export function WindowFrame({ win }: WindowFrameProps) {
               e.stopPropagation();
               minimizeWindow(win.id);
             }}
-            className="flex h-5 w-5 cursor-pointer items-center justify-center rounded-sm hover:opacity-75"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm hover:opacity-75 sm:h-5 sm:w-5"
           >
-            <Minus size={12} />
+            <Minus size={13} />
           </button>
-          <button
-            type="button"
-            aria-label="Maximize"
-            disabled={chaosEnabled}
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleMaximize(win.id);
-            }}
-            className="flex h-5 w-5 cursor-pointer items-center justify-center rounded-sm hover:opacity-75 disabled:opacity-30"
-          >
-            <Square size={11} />
-          </button>
+          {!isMobile && (
+            <button
+              type="button"
+              aria-label="Maximize"
+              disabled={chaosEnabled}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleMaximize(win.id);
+              }}
+              className="flex h-5 w-5 cursor-pointer items-center justify-center rounded-sm hover:opacity-75 disabled:opacity-30"
+            >
+              <Square size={11} />
+            </button>
+          )}
           <button
             type="button"
             aria-label="Close"
@@ -194,14 +243,16 @@ export function WindowFrame({ win }: WindowFrameProps) {
               e.stopPropagation();
               closeWindow(win.id);
             }}
-            className="flex h-5 w-5 cursor-pointer items-center justify-center rounded-sm hover:text-(--nyz-accent)"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm hover:text-(--nyz-accent) sm:h-5 sm:w-5"
           >
-            <X size={13} />
+            <X size={14} />
           </button>
         </div>
       </header>
 
-      <div className="flex-1 overflow-auto">{renderAppBody(win.appId)}</div>
+      <div className="min-h-0 flex-1 overflow-auto">
+        {renderAppBody(win.appId)}
+      </div>
     </motion.section>
   );
 }
