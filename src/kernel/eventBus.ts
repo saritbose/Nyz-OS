@@ -1,10 +1,13 @@
-import type { AppId, ThemeId } from "./types";
+import type { AppId, DaemonMood, GravityMode, ThemeId } from "./types";
 
 export interface KernelEvents {
   "theme:set": { theme: ThemeId };
   "app:open": { appId: AppId };
   "kernel:panic": { reason: string; command: string };
   "system:reboot": undefined;
+  "chaos:set": { enabled: boolean; mode?: GravityMode };
+  "daemon:visible": { visible: boolean };
+  "daemon:say": { text: string; mood?: DaemonMood };
 }
 
 type Handler<T> = (payload: T) => void;

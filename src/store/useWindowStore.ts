@@ -11,6 +11,7 @@ interface WindowState {
   focusWindow: (id: string) => void;
   minimizeWindow: (id: string) => void;
   toggleMaximize: (id: string) => void;
+  unmaximizeAll: () => void;
   updatePosition: (id: string, x: number, y: number) => void;
 }
 
@@ -96,6 +97,13 @@ export const useWindowStore = create<WindowState>()((set, get) => ({
     set((state) => ({
       windows: state.windows.map((w) =>
         w.id === id ? { ...w, isMaximized: !w.isMaximized } : w,
+      ),
+    })),
+
+  unmaximizeAll: () =>
+    set((state) => ({
+      windows: state.windows.map((w) =>
+        w.isMaximized ? { ...w, isMaximized: false } : w,
       ),
     })),
 

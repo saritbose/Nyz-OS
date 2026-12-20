@@ -78,6 +78,8 @@ export async function executeCommand(
             "  clear                  Clear terminal buffer",
             "  whoami                 Show operator profile",
             "  uptime                 Show Nyz OS session uptime",
+            "  gravity <on|zero|off>  Toggle 2D window physics chaos",
+            "  daemon <show|hide|roast> Control the desktop daemon",
           ],
         };
 
@@ -204,6 +206,48 @@ export async function executeCommand(
             `up ${pad(hours)}:${pad(minutes)}:${pad(seconds)} (${totalSeconds}s)`,
           ],
         };
+      }
+      case "chaos":
+      case "gravity": {
+        const sub = args[0]?.toLowerCase() ?? "on";
+        if (sub === "off" || sub === "normal") {
+          kernelBus.emit("chaos:set", { enabled: false });
+          return { output: ["[KERNEL] Gravity containment restored."] };
+        }
+        if (sub === "zero" || sub === "0g" || sub === "float") {
+          kernelBus.emit("chaos:set", { enabled: true, mode: "zero-g" });
+          return {
+            output: [
+              "[KERNEL] ZERO-GRAVITY FIELD ENGAGED. Grab & fling windows!",
+            ],
+          };
+        }
+        kernelBus.emit("chaos:set", { enabled: true, mode: "earth" });
+        return {
+          output: ["[KERNEL] CONTAINMENT BREACH: 2D gravity physics active."],
+        };
+      }
+
+      case "daemon": {
+        const sub = args[0]?.toLowerCase() ?? "roast";
+        if (sub === "hide" || sub === "off") {
+          kernelBus.emit("daemon:visible", { visible: false });
+          return { output: ["[DAEMON] Fine. Going back to /dev/null."] };
+        }
+        if (sub === "show" || sub === "on") {
+          kernelBus.emit("daemon:visible", { visible: true });
+          kernelBus.emit("daemon:say", {
+            text: "Missed me already?",
+            mood: "smug",
+          });
+          return { output: ["[DAEMON] Respawned at desktop floor."] };
+        }
+        kernelBus.emit("daemon:visible", { visible: true });
+        kernelBus.emit("daemon:say", {
+          text: "Running `daemon roast` instead of fixing your bugs? Bold.",
+          mood: "annoyed",
+        });
+        return { output: ["[DAEMON] Dispatched attitude packet."] };
       }
 
       case "neofetch": {

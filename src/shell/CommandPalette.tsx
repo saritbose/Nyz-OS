@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { kernelBus } from "../kernel/eventBus";
 import { soundEngine } from "../kernel/audio";
 import { useThemeStore } from "../store/useThemeStore";
+import { useChaosStore } from "../store/useChaosStore";
 
 interface PaletteAction {
   id: string;
@@ -19,7 +20,9 @@ interface CommandPaletteProps {
 export function CommandPalette({ onClose }: CommandPaletteProps) {
   const [query, setQuery] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
+
   const { sfxMuted, setSfxMuted, setWallpaperFx } = useThemeStore();
+  const { chaosEnabled, daemonVisible } = useChaosStore();
 
   const actions = useMemo<PaletteAction[]>(
     () => [
@@ -92,6 +95,34 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
         },
       },
       {
+        id: "sys-chaos-drop",
+        label: chaosEnabled
+          ? "Chaos: Restore Normal Gravity"
+          : "Chaos: Break Gravity (1G Drop)",
+        group: "SYSTEM",
+        run: () =>
+          kernelBus.emit("chaos:set", {
+            enabled: !chaosEnabled,
+            mode: "earth",
+          }),
+      },
+      {
+        id: "sys-chaos-zero",
+        label: "Chaos: Zero-Gravity Space Float (0G)",
+        group: "SYSTEM",
+        run: () =>
+          kernelBus.emit("chaos:set", { enabled: true, mode: "zero-g" }),
+      },
+      {
+        id: "sys-daemon-toggle",
+        label: daemonVisible
+          ? "Hide Snarky Desktop Daemon"
+          : "Summon Snarky Desktop Daemon",
+        group: "SYSTEM",
+        run: () =>
+          kernelBus.emit("daemon:visible", { visible: !daemonVisible }),
+      },
+      {
         id: "sys-reboot",
         label: "Reboot Nyz OS (Replay BIOS)",
         group: "SYSTEM",
@@ -108,7 +139,7 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
           }),
       },
     ],
-    [sfxMuted, setSfxMuted, setWallpaperFx],
+    [sfxMuted, setSfxMuted, setWallpaperFx, chaosEnabled, daemonVisible],
   );
 
   const filtered = useMemo(() => {

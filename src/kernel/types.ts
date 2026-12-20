@@ -2,6 +2,10 @@ export type ThemeId = "hardware" | "brutalist" | "retro";
 
 export type AppId = "terminal" | "synth" | "studio";
 
+export type GravityMode = "earth" | "zero-g";
+
+export type DaemonMood = "idle" | "smug" | "panicking" | "sleeping" | "annoyed";
+
 export interface AppManifest {
   id: AppId;
   title: string;

@@ -15,6 +15,7 @@ class ProceduralAudioEngine {
 
   private sfxMuted = false;
   private sfxPitch = 1;
+  private lastBounceAt = 0;
 
   // Continuous Focus Synth nodes
   private synthStarted = false;
@@ -318,6 +319,84 @@ class ProceduralAudioEngine {
         gain.connect(master);
         osc.start(now + offset);
         osc.stop(now + offset + 0.27);
+      });
+    });
+  }
+
+  playChaosToggle(enabled: boolean): void {
+    if (this.sfxMuted) return;
+    this.withReadyContext((ctx, master) => {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = enabled ? "sawtooth" : "triangle";
+
+      if (enabled) {
+        // Gravity containment power-down drop
+        osc.frequency.setValueAtTime(340 * this.sfxPitch, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.38);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+      } else {
+        // Containment restored power-up sweep
+        osc.frequency.setValueAtTime(140 * this.sfxPitch, now);
+        osc.frequency.exponentialRampToValueAtTime(
+          560 * this.sfxPitch,
+          now + 0.22,
+        );
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      }
+
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(now);
+      osc.stop(now + 0.44);
+    });
+  }
+
+  playBounce(intensity: number): void {
+    if (this.sfxMuted) return;
+    const nowMs = performance.now();
+    if (nowMs - this.lastBounceAt < 95 || intensity < 1.8) return;
+    this.lastBounceAt = nowMs;
+
+    this.withReadyContext((ctx, master) => {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const clamped = Math.min(1, intensity / 18);
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime((120 + clamped * 90) * this.sfxPitch, now);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.065);
+
+      gain.gain.setValueAtTime(0.04 + clamped * 0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(now);
+      osc.stop(now + 0.075);
+    });
+  }
+
+  playDaemonChirp(): void {
+    if (this.sfxMuted) return;
+    this.withReadyContext((ctx, master) => {
+      const now = ctx.currentTime;
+      const notes = [680, 960];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(freq * this.sfxPitch, now + i * 0.055);
+        gain.gain.setValueAtTime(0.06, now + i * 0.055);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.05);
+        osc.connect(gain);
+        gain.connect(master);
+        osc.start(now + i * 0.055);
+        osc.stop(now + i * 0.055 + 0.055);
       });
     });
   }

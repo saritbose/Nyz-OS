@@ -6,10 +6,13 @@ import { Dock } from "./shell/Dock";
 import { WindowFrame } from "./shell/WindowFrame";
 import { KernelPanic } from "./shell/KernelPanic";
 import { CommandPalette } from "./shell/CommandPalette";
+import { DesktopDaemon } from "./shell/DesktopDaemon";
 import { useWindowStore } from "./store/useWindowStore";
 import { useThemeStore } from "./store/useThemeStore";
+import { useChaosStore } from "./store/useChaosStore";
 import { kernelBus } from "./kernel/eventBus";
 import { soundEngine } from "./kernel/audio";
+import { chaosPhysics } from "./kernel/physics";
 
 export default function App() {
   const [booted, setBooted] = useState(false);
@@ -21,7 +24,13 @@ export default function App() {
 
   const windows = useWindowStore((s) => s.windows);
   const openApp = useWindowStore((s) => s.openApp);
+  const unmaximizeAll = useWindowStore((s) => s.unmaximizeAll);
   const setTheme = useThemeStore((s) => s.setTheme);
+
+  const chaosEnabled = useChaosStore((s) => s.chaosEnabled);
+  const gravityMode = useChaosStore((s) => s.gravityMode);
+  const setChaos = useChaosStore((s) => s.setChaos);
+  const setDaemonVisible = useChaosStore((s) => s.setDaemonVisible);
 
   const handleBootComplete = useCallback(() => {
     setBooted(true);
@@ -32,6 +41,22 @@ export default function App() {
       openApp("terminal");
     }
   }, [booted, windows.length, openApp]);
+
+  // Drive the 60fps 2D physics loop when Chaos Switch is ON
+  useEffect(() => {
+    if (chaosEnabled) {
+      unmaximizeAll();
+      chaosPhysics.start(gravityMode);
+    } else {
+      chaosPhysics.stop();
+    }
+  }, [chaosEnabled, gravityMode, unmaximizeAll]);
+
+  useEffect(() => {
+    if (chaosEnabled) {
+      chaosPhysics.setMode(gravityMode);
+    }
+  }, [chaosEnabled, gravityMode]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -55,17 +80,26 @@ export default function App() {
       setPanic(payload),
     );
     const offReboot = kernelBus.on("system:reboot", () => {
+      setChaos(false);
       setPanic(null);
       setBooted(false);
     });
+    const offChaos = kernelBus.on("chaos:set", ({ enabled, mode }) =>
+      setChaos(enabled, mode),
+    );
+    const offDaemon = kernelBus.on("daemon:visible", ({ visible }) =>
+      setDaemonVisible(visible),
+    );
 
     return () => {
       offTheme();
       offOpen();
       offPanic();
       offReboot();
+      offChaos();
+      offDaemon();
     };
-  }, [setTheme, openApp]);
+  }, [setTheme, openApp, setChaos, setDaemonVisible]);
 
   return (
     <main className="nyz-wallpaper relative h-screen w-screen overflow-hidden">
@@ -81,6 +115,8 @@ export default function App() {
           ))}
         </AnimatePresence>
       </div>
+
+      <DesktopDaemon />
 
       <AnimatePresence>
         {paletteOpen && (

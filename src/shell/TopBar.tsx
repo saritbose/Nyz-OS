@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Command, Volume2, VolumeX } from "lucide-react";
+import { AlertTriangle, Command, Volume2, VolumeX } from "lucide-react";
 import type { ThemeId } from "../kernel/types";
 import { useThemeStore } from "../store/useThemeStore";
+import { useChaosStore } from "../store/useChaosStore";
 import { soundEngine } from "../kernel/audio";
 
 const THEMES: { id: ThemeId; label: string }[] = [
@@ -16,6 +17,8 @@ interface TopBarProps {
 
 export function TopBar({ onOpenPalette }: TopBarProps) {
   const { theme, setTheme, sfxMuted, setSfxMuted } = useThemeStore();
+  const { chaosEnabled, gravityMode, toggleChaos, setGravityMode } =
+    useChaosStore();
   const [clock, setClock] = useState(() => new Date().toLocaleTimeString());
 
   useEffect(() => {
@@ -28,11 +31,11 @@ export function TopBar({ onOpenPalette }: TopBarProps) {
 
   return (
     <header className="nyz-panel fixed top-0 right-0 left-0 z-40 flex h-9 items-center justify-between rounded-none! border-x-0! border-t-0! px-4 text-xs">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         <span className="nyz-display font-bold tracking-widest text-(--nyz-accent)">
           NYZ // OS
         </span>
-        <span className="hidden opacity-60 sm:inline">v0.3.0</span>
+        <span className="hidden opacity-60 sm:inline">v0.4.0</span>
         <button
           type="button"
           onClick={() => {
@@ -46,8 +49,33 @@ export function TopBar({ onOpenPalette }: TopBarProps) {
         </button>
       </div>
 
-      <div className="flex items-center gap-2.5">
-        <div className="flex items-center gap-1">
+      <div className="flex items-center gap-2">
+        {/* Striped-yellow Zero-Gravity Chaos Breaker */}
+        <button
+          type="button"
+          onClick={toggleChaos}
+          className={`nyz-hazard flex cursor-pointer items-center gap-1 px-2 py-0.5 text-[10px] font-extrabold tracking-wider uppercase transition-transform active:scale-95 ${
+            chaosEnabled ? "animate-pulse" : ""
+          }`}
+        >
+          <AlertTriangle size={11} />
+          <span>{chaosEnabled ? "RESTORE GRAVITY" : "DO NOT PRESS"}</span>
+        </button>
+
+        {chaosEnabled && (
+          <button
+            type="button"
+            onClick={() =>
+              setGravityMode(gravityMode === "earth" ? "zero-g" : "earth")
+            }
+            className="nyz-btn cursor-pointer px-2 py-0.5 text-[10px] font-bold"
+            style={{ background: "var(--nyz-accent)", color: "#ffffff" }}
+          >
+            {gravityMode === "earth" ? "1G DROP" : "0G FLOAT"}
+          </button>
+        )}
+
+        <div className="hidden items-center gap-1 md:flex">
           {THEMES.map((item) => (
             <button
               key={item.id}
