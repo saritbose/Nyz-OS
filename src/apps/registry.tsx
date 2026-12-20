@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import type { AppId, AppManifest } from "../kernel/types";
+import { TerminalApp } from "./TerminalApp";
 
 export const APP_MANIFESTS: Record<AppId, AppManifest> = {
   terminal: {
     id: "terminal",
     title: "nyz://sh — Terminal",
     shortLabel: "TERM",
-    defaultSize: { width: 620, height: 390 },
+    defaultSize: { width: 640, height: 400 },
   },
   synth: {
     id: "synth",
@@ -25,16 +26,7 @@ export const APP_MANIFESTS: Record<AppId, AppManifest> = {
 export function renderAppBody(appId: AppId): ReactNode {
   switch (appId) {
     case "terminal":
-      return (
-        <div className="p-4 text-xs leading-relaxed select-text">
-          <p className="opacity-70">
-            Nyz Kernel Shell v0.1.0 — OPFS Mount Pending (Milestone 2)
-          </p>
-          <p className="mt-2">
-            <span style={{ color: "var(--nyz-accent)" }}>sarit@nyz:~$</span> _
-          </p>
-        </div>
-      );
+      return <TerminalApp />;
     case "synth":
       return (
         <div className="p-4 text-xs opacity-80">
@@ -44,7 +36,8 @@ export function renderAppBody(appId: AppId): ReactNode {
     case "studio":
       return (
         <div className="p-4 text-xs opacity-80">
-          Live CSS token sliders & JSON preset exporter coming in Milestone 3.
+          Live CSS token sliders &amp; JSON preset exporter coming in Milestone
+          3.
         </div>
       );
   }

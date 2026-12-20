@@ -21,7 +21,7 @@ export function TopBar() {
   }, []);
 
   return (
-    <header className="nyz-panel fixed top-0 right-0 left-0 z-40 flex h-9 items-center justify-between !rounded-none !border-x-0 !border-t-0 px-4 text-xs">
+    <header className="nyz-panel fixed top-0 right-0 left-0 z-40 flex h-9 items-center justify-between rounded-none! border-x-0! border-t-0! px-4 text-xs">
       <div className="flex items-center gap-3">
         <span
           className="font-bold tracking-widest"

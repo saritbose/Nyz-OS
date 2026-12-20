@@ -55,7 +55,7 @@ export function WindowFrame({ win }: WindowFrameProps) {
       }}
       style={{ zIndex: win.zIndex }}
       className={`nyz-panel absolute top-0 left-0 flex flex-col overflow-hidden ${
-        isActive ? "ring-1 ring-[var(--nyz-accent)]" : "opacity-95"
+        isActive ? "ring-1 ring-(--nyz-accent)" : "opacity-95"
       }`}
     >
       <header
@@ -100,7 +100,7 @@ export function WindowFrame({ win }: WindowFrameProps) {
               e.stopPropagation();
               closeWindow(win.id);
             }}
-            className="flex h-5 w-5 items-center justify-center rounded-sm hover:text-[var(--nyz-accent)]"
+            className="flex h-5 w-5 items-center justify-center rounded-sm hover:text-(--nyz-accent)"
           >
             <X size={13} />
           </button>
