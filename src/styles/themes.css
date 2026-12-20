@@ -1,0 +1,85 @@
+/* 1. HARDWARE MINIMALIST (Teenage Engineering x Dieter Rams) */
+:root,
+[data-theme="hardware"] {
+  --nyz-bg: #e6e4de;
+  --nyz-bg-pattern: radial-gradient(#c4c0b6 1px, transparent 1px);
+  --nyz-bg-size: 20px 20px;
+  --nyz-surface: #f4f3ef;
+  --nyz-surface-bar: #dcd9d0;
+  --nyz-text: #161616;
+  --nyz-text-muted: #66635c;
+  --nyz-accent: #ff4d00;
+  --nyz-border: 1.5px solid #161616;
+  --nyz-radius: 6px;
+  --nyz-shadow: 4px 4px 0px #161616;
+  --nyz-blur: 0px;
+  --nyz-font: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* 2. CYBER-BRUTALIST GLASS (Nothing OS x Arc) */
+[data-theme="brutalist"] {
+  --nyz-bg: #08090c;
+  --nyz-bg-pattern:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  --nyz-bg-size: 32px 32px;
+  --nyz-surface: rgba(18, 20, 26, 0.72);
+  --nyz-surface-bar: rgba(255, 255, 255, 0.05);
+  --nyz-text: #f3f4f6;
+  --nyz-text-muted: #8b93a7;
+  --nyz-accent: #f59e0b;
+  --nyz-border: 1px solid rgba(255, 255, 255, 0.14);
+  --nyz-radius: 12px;
+  --nyz-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  --nyz-blur: 18px;
+  --nyz-font: "Space Grotesk", Inter, system-ui, sans-serif;
+}
+
+/* 3. Y2K NEO-RETRO (Classic Platinum x Beveled Chrome) */
+[data-theme="retro"] {
+  --nyz-bg: #1e6b6b;
+  --nyz-bg-pattern: radial-gradient(
+    rgba(255, 255, 255, 0.12) 1px,
+    transparent 1px
+  );
+  --nyz-bg-size: 16px 16px;
+  --nyz-surface: #d4d0c8;
+  --nyz-surface-bar: linear-gradient(90deg, #0a246a, #3a6ea5);
+  --nyz-text: #111111;
+  --nyz-text-muted: #4a4a4a;
+  --nyz-accent: #0a246a;
+  --nyz-border: 2px outset #ffffff;
+  --nyz-radius: 0px;
+  --nyz-shadow: 2px 2px 0px #000000;
+  --nyz-blur: 0px;
+  --nyz-font: "Tahoma", "MS Sans Serif", ui-monospace, monospace;
+}
+
+.nyz-wallpaper {
+  background-color: var(--nyz-bg);
+  background-image: var(--nyz-bg-pattern);
+  background-size: var(--nyz-bg-size);
+  color: var(--nyz-text);
+  font-family: var(--nyz-font);
+  transition:
+    background-color 220ms ease,
+    color 180ms ease;
+}
+
+.nyz-panel {
+  background: var(--nyz-surface);
+  border: var(--nyz-border);
+  border-radius: var(--nyz-radius);
+  box-shadow: var(--nyz-shadow);
+  backdrop-filter: blur(var(--nyz-blur));
+  -webkit-backdrop-filter: blur(var(--nyz-blur));
+}
+
+.nyz-titlebar {
+  background: var(--nyz-surface-bar);
+  border-bottom: var(--nyz-border);
+}
+
+[data-theme="retro"] .nyz-titlebar {
+  color: #ffffff;
+}
