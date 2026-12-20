@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import type { AppId, AppManifest } from "../kernel/types";
 import { TerminalApp } from "./TerminalApp";
+import { SynthApp } from "./SynthApp";
+import { StudioApp } from "./StudioApp";
 
 export const APP_MANIFESTS: Record<AppId, AppManifest> = {
   terminal: {
@@ -13,13 +15,13 @@ export const APP_MANIFESTS: Record<AppId, AppManifest> = {
     id: "synth",
     title: "NYZ-01 // Focus Synth",
     shortLabel: "SYNTH",
-    defaultSize: { width: 460, height: 340 },
+    defaultSize: { width: 470, height: 410 },
   },
   studio: {
     id: "studio",
     title: "Shapeshifter Studio",
     shortLabel: "STUDIO",
-    defaultSize: { width: 480, height: 360 },
+    defaultSize: { width: 500, height: 500 },
   },
 };
 
@@ -28,17 +30,8 @@ export function renderAppBody(appId: AppId): ReactNode {
     case "terminal":
       return <TerminalApp />;
     case "synth":
-      return (
-        <div className="p-4 text-xs opacity-80">
-          Web Audio oscillator rack coming in Milestone 3.
-        </div>
-      );
+      return <SynthApp />;
     case "studio":
-      return (
-        <div className="p-4 text-xs opacity-80">
-          Live CSS token sliders &amp; JSON preset exporter coming in Milestone
-          3.
-        </div>
-      );
+      return <StudioApp />;
   }
 }

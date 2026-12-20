@@ -1,5 +1,7 @@
 import { motion } from "motion/react";
 import { kernelBus } from "../kernel/eventBus";
+import { useEffect } from "react";
+import { soundEngine } from "../kernel/audio";
 
 interface KernelPanicProps {
   reason: string;
@@ -14,6 +16,9 @@ const HEX_DUMP = [
 ];
 
 export function KernelPanic({ reason, command }: KernelPanicProps) {
+  useEffect(() => {
+    soundEngine.playPanicAlarm();
+  }, []);
   return (
     <motion.div
       initial={{ opacity: 0 }}

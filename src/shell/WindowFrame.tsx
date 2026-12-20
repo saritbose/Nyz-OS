@@ -66,7 +66,7 @@ export function WindowFrame({ win }: WindowFrameProps) {
         onDoubleClick={() => toggleMaximize(win.id)}
         className="nyz-titlebar flex h-9 shrink-0 cursor-grab items-center justify-between px-3 active:cursor-grabbing"
       >
-        <span className="truncate text-xs font-semibold tracking-wide">
+        <span className="nyz-display truncate text-xs font-semibold tracking-wide">
           {win.title}
         </span>
 

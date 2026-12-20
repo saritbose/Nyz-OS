@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { Command, Volume2, VolumeX } from "lucide-react";
 import type { ThemeId } from "../kernel/types";
 import { useThemeStore } from "../store/useThemeStore";
+import { soundEngine } from "../kernel/audio";
 
 const THEMES: { id: ThemeId; label: string }[] = [
   { id: "hardware", label: "HW" },
@@ -8,8 +10,12 @@ const THEMES: { id: ThemeId; label: string }[] = [
   { id: "retro", label: "Y2K" },
 ];
 
-export function TopBar() {
-  const { theme, setTheme } = useThemeStore();
+interface TopBarProps {
+  onOpenPalette: () => void;
+}
+
+export function TopBar({ onOpenPalette }: TopBarProps) {
+  const { theme, setTheme, sfxMuted, setSfxMuted } = useThemeStore();
   const [clock, setClock] = useState(() => new Date().toLocaleTimeString());
 
   useEffect(() => {
@@ -23,23 +29,34 @@ export function TopBar() {
   return (
     <header className="nyz-panel fixed top-0 right-0 left-0 z-40 flex h-9 items-center justify-between rounded-none! border-x-0! border-t-0! px-4 text-xs">
       <div className="flex items-center gap-3">
-        <span
-          className="font-bold tracking-widest"
-          style={{ color: "var(--nyz-accent)" }}
-        >
+        <span className="nyz-display font-bold tracking-widest text-(--nyz-accent)">
           NYZ // OS
         </span>
-        <span className="hidden opacity-60 sm:inline">v0.1.0-alpha</span>
+        <span className="hidden opacity-60 sm:inline">v0.3.0</span>
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playClick();
+            onOpenPalette();
+          }}
+          className="nyz-btn flex cursor-pointer items-center gap-1.5 px-2 py-0.5 text-[11px]"
+        >
+          <Command size={11} />
+          <span>Ctrl+K</span>
+        </button>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         <div className="flex items-center gap-1">
           {THEMES.map((item) => (
             <button
               key={item.id}
               type="button"
-              onClick={() => setTheme(item.id)}
-              className="px-2 py-0.5 text-[11px] font-semibold transition-opacity"
+              onClick={() => {
+                setTheme(item.id);
+                soundEngine.playClick(item.id);
+              }}
+              className="cursor-pointer px-2 py-0.5 text-[11px] font-semibold transition-opacity"
               style={{
                 background:
                   theme === item.id ? "var(--nyz-accent)" : "transparent",
@@ -51,6 +68,15 @@ export function TopBar() {
             </button>
           ))}
         </div>
+
+        <button
+          type="button"
+          aria-label="Toggle SFX"
+          onClick={() => setSfxMuted(!sfxMuted)}
+          className="cursor-pointer p-1 opacity-80 hover:opacity-100"
+        >
+          {sfxMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+        </button>
 
         <span className="opacity-40">|</span>
         <span className="tabular-nums opacity-80">{clock}</span>

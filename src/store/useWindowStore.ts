@@ -70,6 +70,10 @@ export const useWindowStore = create<WindowState>()((set, get) => ({
 
   focusWindow: (id) =>
     set((state) => {
+      const target = state.windows.find((w) => w.id === id);
+      if (!target || (state.activeId === id && !target.isMinimized)) {
+        return state;
+      }
       const nextZ = state.topZ + 1;
       return {
         topZ: nextZ,

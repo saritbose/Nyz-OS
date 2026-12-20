@@ -1,60 +1,87 @@
-/* 1. HARDWARE MINIMALIST (Teenage Engineering x Dieter Rams) */
+/* =====================================================================
+   1. HARDWARE MINIMALIST (Teenage Engineering x Dieter Rams)
+   ===================================================================== */
 :root,
 [data-theme="hardware"] {
-  --nyz-bg: #e6e4de;
-  --nyz-bg-pattern: radial-gradient(#c4c0b6 1px, transparent 1px);
-  --nyz-bg-size: 20px 20px;
-  --nyz-surface: #f4f3ef;
-  --nyz-surface-bar: #dcd9d0;
-  --nyz-text: #161616;
-  --nyz-text-muted: #66635c;
+  --nyz-bg: #e7e4dc;
+  --nyz-bg-pattern: radial-gradient(#b9b4a8 1.25px, transparent 1.25px);
+  --nyz-bg-size: 22px 22px;
+  --nyz-surface: #f5f3ee;
+  --nyz-surface-bar: #dbd7cc;
+  --nyz-surface-elevated: #ece9e0;
+  --nyz-text: #161614;
+  --nyz-text-muted: #66635b;
   --nyz-accent: #ff4d00;
-  --nyz-border: 1.5px solid #161616;
+  --nyz-border: 2px solid #161614;
   --nyz-radius: 6px;
-  --nyz-shadow: 4px 4px 0px #161616;
+  --nyz-shadow: 5px 5px 0px #161614;
   --nyz-blur: 0px;
-  --nyz-font: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --nyz-font: "JetBrains Mono", ui-monospace, monospace;
+  --nyz-display-font: "JetBrains Mono", ui-monospace, monospace;
 }
 
-/* 2. CYBER-BRUTALIST GLASS (Nothing OS x Arc) */
+/* =====================================================================
+   2. CYBER-BRUTALIST GLASS (Nothing OS x Arc)
+   ===================================================================== */
 [data-theme="brutalist"] {
-  --nyz-bg: #08090c;
+  --nyz-bg: #07080b;
   --nyz-bg-pattern:
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  --nyz-bg-size: 32px 32px;
-  --nyz-surface: rgba(18, 20, 26, 0.72);
-  --nyz-surface-bar: rgba(255, 255, 255, 0.05);
+    radial-gradient(
+      circle at 20% 20%,
+      rgba(245, 158, 11, 0.12),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 82% 78%,
+      rgba(16, 185, 129, 0.1),
+      transparent 45%
+    ),
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  --nyz-bg-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  --nyz-surface: rgba(15, 17, 23, 0.72);
+  --nyz-surface-bar: rgba(255, 255, 255, 0.045);
+  --nyz-surface-elevated: rgba(255, 255, 255, 0.06);
   --nyz-text: #f3f4f6;
   --nyz-text-muted: #8b93a7;
   --nyz-accent: #f59e0b;
   --nyz-border: 1px solid rgba(255, 255, 255, 0.14);
-  --nyz-radius: 12px;
-  --nyz-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-  --nyz-blur: 18px;
-  --nyz-font: "Space Grotesk", Inter, system-ui, sans-serif;
+  --nyz-radius: 14px;
+  --nyz-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --nyz-blur: 20px;
+  --nyz-font: "Space Grotesk", system-ui, sans-serif;
+  --nyz-display-font: "Silkscreen", "JetBrains Mono", monospace;
 }
 
-/* 3. Y2K NEO-RETRO (Classic Platinum x Beveled Chrome) */
+/* =====================================================================
+   3. Y2K NEO-RETRO (Classic Platinum x Beveled 3D Chrome)
+   ===================================================================== */
 [data-theme="retro"] {
-  --nyz-bg: #1e6b6b;
-  --nyz-bg-pattern: radial-gradient(
-    rgba(255, 255, 255, 0.12) 1px,
-    transparent 1px
-  );
+  --nyz-bg: #008080;
+  --nyz-bg-pattern:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.04) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.04) 25%, transparent 25%);
   --nyz-bg-size: 16px 16px;
-  --nyz-surface: #d4d0c8;
-  --nyz-surface-bar: linear-gradient(90deg, #0a246a, #3a6ea5);
+  --nyz-surface: #c8c4bc;
+  --nyz-surface-bar: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+  --nyz-surface-elevated: #dcd8d0;
   --nyz-text: #111111;
-  --nyz-text-muted: #4a4a4a;
-  --nyz-accent: #0a246a;
-  --nyz-border: 2px outset #ffffff;
+  --nyz-text-muted: #4b4b4b;
+  --nyz-accent: #000080;
+  --nyz-border: 2px solid #404040;
   --nyz-radius: 0px;
-  --nyz-shadow: 2px 2px 0px #000000;
+  --nyz-shadow:
+    inset 2px 2px 0px #ffffff, inset -2px -2px 0px #7a7a7a,
+    4px 4px 0px rgba(0, 0, 0, 0.45);
   --nyz-blur: 0px;
-  --nyz-font: "Tahoma", "MS Sans Serif", ui-monospace, monospace;
+  --nyz-font: "Silkscreen", "Tahoma", ui-monospace, monospace;
+  --nyz-display-font: "Silkscreen", "Tahoma", monospace;
 }
 
+/* =====================================================================
+   WALLPAPER BASE + FX MODES
+   ===================================================================== */
 .nyz-wallpaper {
   background-color: var(--nyz-bg);
   background-image: var(--nyz-bg-pattern);
@@ -62,8 +89,77 @@
   color: var(--nyz-text);
   font-family: var(--nyz-font);
   transition:
-    background-color 220ms ease,
+    background-color 240ms ease,
     color 180ms ease;
+}
+
+[data-fx="grid"] .nyz-wallpaper {
+  background-image:
+    linear-gradient(rgba(128, 128, 128, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(128, 128, 128, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+[data-fx="dots"] .nyz-wallpaper {
+  background-image: radial-gradient(
+    rgba(140, 140, 140, 0.32) 1.4px,
+    transparent 1.4px
+  );
+  background-size: 18px 18px;
+}
+
+[data-fx="aurora"] .nyz-wallpaper {
+  background-image:
+    radial-gradient(
+      ellipse at 18% 22%,
+      color-mix(in srgb, var(--nyz-accent) 28%, transparent),
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 82% 76%,
+      rgba(56, 189, 248, 0.22),
+      transparent 52%
+    ),
+    radial-gradient(
+      ellipse at 52% 48%,
+      rgba(168, 85, 247, 0.16),
+      transparent 58%
+    );
+  background-size: 140% 140%;
+  animation: nyz-aurora 14s ease-in-out infinite alternate;
+}
+
+[data-fx="scanlines"] .nyz-wallpaper::after,
+[data-theme="brutalist"] .nyz-wallpaper::after {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.12) 0px,
+    rgba(0, 0, 0, 0.12) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.35;
+}
+
+@keyframes nyz-aurora {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 100% 100%;
+  }
+}
+
+/* =====================================================================
+   SHAPESHIFTING SURFACES & CONTROLS
+   ===================================================================== */
+.nyz-display {
+  font-family: var(--nyz-display-font);
 }
 
 .nyz-panel {
@@ -82,4 +178,41 @@
 
 [data-theme="retro"] .nyz-titlebar {
   color: #ffffff;
+  border-bottom: 2px solid #404040;
+}
+
+.nyz-btn {
+  background: var(--nyz-surface-elevated);
+  border: var(--nyz-border);
+  border-radius: var(--nyz-radius);
+  color: var(--nyz-text);
+  transition:
+    transform 80ms ease,
+    filter 120ms ease;
+}
+
+.nyz-btn:hover {
+  filter: brightness(1.06);
+}
+
+.nyz-btn:active {
+  transform: translateY(1px);
+}
+
+[data-theme="retro"] .nyz-btn {
+  box-shadow:
+    inset 1.5px 1.5px 0px #ffffff,
+    inset -1.5px -1.5px 0px #6d6d6d;
+}
+
+[data-theme="retro"] .nyz-btn:active {
+  box-shadow:
+    inset 1.5px 1.5px 0px #6d6d6d,
+    inset -1.5px -1.5px 0px #ffffff;
+}
+
+/* Custom Range Sliders */
+.nyz-slider {
+  accent-color: var(--nyz-accent);
+  cursor: pointer;
 }

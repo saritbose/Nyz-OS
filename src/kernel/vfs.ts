@@ -1,11 +1,3 @@
-interface IterableDirHandle extends FileSystemDirectoryHandle {
-  entries(): AsyncIterableIterator<[string, FileSystemHandle]>;
-}
-
-interface WritableFileHandle extends FileSystemFileHandle {
-  createWritable(): Promise<FileSystemWritableFileStream>;
-}
-
 export interface VfsEntry {
   name: string;
   kind: "file" | "directory";
@@ -29,17 +21,15 @@ export function resolvePath(cwd: string, target: string): string {
 }
 
 class VirtualFileSystem {
-  private rootPromise: Promise<IterableDirHandle> | null = null;
+  private rootPromise: Promise<FileSystemDirectoryHandle> | null = null;
   private seeded = false;
 
-  private async getRoot(): Promise<IterableDirHandle> {
+  private async getRoot(): Promise<FileSystemDirectoryHandle> {
     if (!this.rootPromise) {
-      this.rootPromise =
-        navigator.storage.getDirectory() as Promise<IterableDirHandle>;
+      this.rootPromise = navigator.storage.getDirectory();
     }
     return this.rootPromise;
   }
-
   async init(): Promise<void> {
     if (this.seeded) return;
     this.seeded = true;
@@ -74,14 +64,14 @@ class VirtualFileSystem {
   private async getDirHandle(
     path: string,
     create = false,
-  ): Promise<IterableDirHandle> {
+  ): Promise<FileSystemDirectoryHandle> {
     const segments = resolvePath("/", path).split("/").filter(Boolean);
     let current = await this.getRoot();
 
     for (const seg of segments) {
-      current = (await current.getDirectoryHandle(seg, {
+      current = await current.getDirectoryHandle(seg, {
         create,
-      })) as IterableDirHandle;
+      });
     }
     return current;
   }
@@ -140,9 +130,9 @@ class VirtualFileSystem {
   async writeFile(path: string, content: string): Promise<void> {
     const { parentPath, name } = this.splitParent(path);
     const dir = await this.getDirHandle(parentPath, true);
-    const fileHandle = (await dir.getFileHandle(name, {
+    const fileHandle = await dir.getFileHandle(name, {
       create: true,
-    })) as WritableFileHandle;
+    });
     const writable = await fileHandle.createWritable();
     await writable.write(content);
     await writable.close();
