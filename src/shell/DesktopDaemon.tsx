@@ -10,14 +10,12 @@ import { soundEngine } from "../kernel/audio";
 
 const POKE_QUIPS = [
   "Do not poke the kernel daemon.",
-  "Rimjhim rimjhim rimjhim :)",
   "I have root access. Keep clicking and see what happens.",
   'Is this what you call "shipping production code"?',
   "Zero bugs detected. Except the one holding the mouse.",
   "Stop fidgeting and open the terminal.",
   "Your GPU fans are judging you right now.",
   "Bro are you for real",
-  "Sarit are you still thinking about rimjhim ?? :)",
 ];
 
 const THEME_QUIPS: Record<ThemeId, string> = {

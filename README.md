@@ -1,13 +1,13 @@
 # NYZ // OS
 
+> [!NOTE]
+> **Sunday Evening Boredom Disclaimer:** This is a chaotic side project built with **Gemini Neon** and vibe-coded by me ([Sarit Bose](https://github.com/saritbose)) because I was way too bored on a Sunday evening and wanted to see how far an over-engineered Web OS could go. Built for fun, experimentation, and aesthetic chaos—not pretending I hand-wrote every line from scratch.
+
 An over-engineered, zero-asset Web Operating System built with React, TypeScript, Tailwind CSS v4, Motion, and Zustand. Features a live CSS design-token shapeshifter, a persistent browser-native virtual file system (OPFS), procedural Web Audio synthesis, a 60fps 2D rigid-body chaos physics engine, and an autonomous desktop daemon.
 
 **[Live Demo](https://nyz-os.vercel.app)** · **[Report a Bug](https://github.com/saritbose/nyz-os/issues)**
 
-<!-- Drop a 15-second demo GIF or screenshot here showing theme switching + Chaos Switch -->
-<!-- ![Nyz OS Demo](./docs/demo.gif) -->
-
----
+![Nyz OS Demo](./docs/demo.gif)
 
 ## Highlights
 
